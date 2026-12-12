@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Briefcase, Download, Eye, EyeOff, Lock, Phone, ShieldCheck, User, Users } from 'lucide-react';
+import { Briefcase, Download, Eye, EyeOff, Lock, LogIn, Phone, ShieldCheck, User, Users } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
 
 interface AccessGateProps {
@@ -19,8 +19,15 @@ const DEFAULT_POSITION_CHOICES = [
 ];
 
 export function AccessGate({ showInstall = false, onInstallClick }: AccessGateProps) {
-  const { authServerStatus, officers, setupAdminPassword, loginAdmin, loginMember, syncState } =
-    usePortal();
+  const {
+    authServerStatus,
+    officers,
+    setupAdminPassword,
+    loginAdmin,
+    loginAdminWithGoogle,
+    loginMember,
+    syncState,
+  } = usePortal();
 
   const [mode, setMode] = useState<'member' | 'admin'>('member');
 
@@ -114,7 +121,7 @@ export function AccessGate({ showInstall = false, onInstallClick }: AccessGatePr
                 className="min-h-[36px] px-2.5 py-1.5 bg-orange-500 hover:bg-orange-600 text-white rounded-lg text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Install</span>
+                <span>Download Web</span>
               </button>
             )}
           </div>
@@ -215,6 +222,51 @@ export function AccessGate({ showInstall = false, onInstallClick }: AccessGatePr
                 {submitting ? 'Memproses...' : 'Masuk Sebagai Anggota'}
               </button>
             </form>
+          ) : authServerStatus.staticMode ? (
+            <div className="space-y-4 text-xs">
+              <div className="p-3 bg-sky-50 border border-sky-200 rounded-xl text-sky-900 leading-relaxed">
+                <strong>Mode Web Statis:</strong> Masuk ke akun bersama Admin &amp; Pengurus
+                menggunakan akun Google resmi pengurus (Firebase Cloud).
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Jabatan yang Sedang Mengakses
+                </label>
+                <div className="relative">
+                  <Briefcase className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+                  <select
+                    value={selectedPosition}
+                    onChange={(e) => setSelectedPosition(e.target.value)}
+                    className="w-full min-h-[42px] pl-10 pr-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-sky-500"
+                  >
+                    {positionOptions.map((pos) => (
+                      <option key={pos} value={pos}>
+                        {pos}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={submitting || !syncState.isOnline}
+                onClick={async () => {
+                  setErrorMsg(null);
+                  setSubmitting(true);
+                  const res = await loginAdminWithGoogle(selectedPosition);
+                  setSubmitting(false);
+                  if (!res.ok) setErrorMsg(res.error || 'Gagal masuk dengan Google.');
+                }}
+                className="w-full min-h-[44px] py-2.5 px-4 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>
+                  {submitting ? 'Memverifikasi...' : 'Masuk Akun Bersama via Google'}
+                </span>
+              </button>
+            </div>
           ) : (
             <form onSubmit={handleAdminSubmit} className="space-y-4 text-xs">
               {needsFirstAdminSetup ? (

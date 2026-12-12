@@ -835,6 +835,20 @@ async function startServer() {
     });
   });
 
+  // Download clean static web package (.zip) for free static hosting (Netlify Drop, Cloudflare Pages, Firebase Hosting)
+  app.get('/api/download/web-zip', (_req: Request, res: Response) => {
+    const bundleDir = path.resolve(import.meta.dirname, 'web-bundle');
+    const zipPath = path.resolve(bundleDir, 'big-family-cimangir-06-web.zip');
+    if (!zipPath.startsWith(bundleDir + path.sep) || !fs.existsSync(zipPath)) {
+      res.status(404).json({ error: 'Paket ZIP versi web belum tersedia. Silakan jalankan build terlebih dahulu.' });
+      return;
+    }
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', 'attachment; filename="big-family-cimangir-06-web.zip"');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.sendFile(zipPath);
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

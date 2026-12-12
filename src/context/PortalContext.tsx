@@ -29,6 +29,7 @@ interface AuthServerStatus {
   loading: boolean;
   envConfigured: boolean;
   adminClaimed: boolean;
+  staticMode: boolean;
 }
 
 interface PortalStateResponse {
@@ -61,6 +62,7 @@ interface PortalContextValue {
   refreshAuthServerStatus: () => Promise<void>;
   setupAdminPassword: (password: string, position?: string) => Promise<{ ok: boolean; error?: string }>;
   loginAdmin: (password: string, position?: string) => Promise<{ ok: boolean; error?: string }>;
+  loginAdminWithGoogle: (position?: string) => Promise<{ ok: boolean; error?: string }>;
   loginMember: (name: string, phone: string) => Promise<{ ok: boolean; error?: string }>;
   logoutAccess: () => Promise<void>;
   signInWithGoogle: () => Promise<void>;
@@ -99,6 +101,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
     loading: true,
     envConfigured: false,
     adminClaimed: false,
+    staticMode: false,
   });
 
   const [user, setUser] = useState<User | null>(null);
@@ -139,12 +142,23 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   const refreshAuthServerStatus = useCallback(async () => {
     try {
       const res = await fetch('/api/auth/status', { credentials: 'include' });
-      if (res.ok) {
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
         const data = (await res.json()) as { envConfigured?: boolean; adminClaimed?: boolean };
         setAuthServerStatus({
           loading: false,
           envConfigured: Boolean(data.envConfigured),
           adminClaimed: Boolean(data.adminClaimed),
+          staticMode: false,
+        });
+        return;
+      }
+      if (res.status === 404 || res.status === 405 || (res.ok && !contentType.includes('application/json'))) {
+        setAuthServerStatus({
+          loading: false,
+          envConfigured: false,
+          adminClaimed: false,
+          staticMode: true,
         });
         return;
       }
@@ -207,7 +221,8 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       if (navigator.onLine) {
         try {
           const verifyRes = await fetch('/api/auth/verify', { credentials: 'include' });
-          if (active && verifyRes.ok) {
+          const contentType = verifyRes.headers.get('content-type') || '';
+          if (active && verifyRes.ok && contentType.includes('application/json')) {
             const vData = (await verifyRes.json()) as {
               valid?: boolean;
               token?: string;
@@ -229,7 +244,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
             }
           }
         } catch {
-          // Offline — user can sign in locally if needed
+          // Offline or static web mode — user can sign in locally
         }
       }
 
@@ -257,6 +272,32 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       setSyncState((prev) => ({ ...prev, isSyncing: true, syncError: null }));
 
       try {
+        if (authServerStatus.staticMode) {
+          if (activeUser && activeWsId) {
+            const result = await flushOutboxToFirestore(activeUser, activeWsId);
+            const remaining = await getOutboxItems();
+            setSyncState((prev) => ({
+              ...prev,
+              isSyncing: false,
+              pendingCount: remaining.length,
+              lastSyncedAt: remaining.length === 0 ? Date.now() : prev.lastSyncedAt,
+              syncError: result.error,
+            }));
+            if (result.syncedCount > 0 && !silent) {
+              showToast(`${result.syncedCount} perubahan berhasil disinkronkan ke cloud`);
+            }
+          } else {
+            const remaining = await getOutboxItems();
+            setSyncState((prev) => ({
+              ...prev,
+              isSyncing: false,
+              pendingCount: remaining.length,
+              syncError: null,
+            }));
+          }
+          return;
+        }
+
         // 1. If offline session was created without server token, obtain server session first
         let activeToken = session.token;
         if (session.offlineFallback && session.role === 'member' && session.name && session.phone) {
@@ -266,7 +307,8 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
             headers: buildAuthHeaders(undefined, true),
             body: JSON.stringify({ name: session.name, phone: session.phone }),
           });
-          if (loginRes.ok) {
+          const loginType = loginRes.headers.get('content-type') || '';
+          if (loginRes.ok && loginType.includes('application/json')) {
             const lData = (await loginRes.json()) as {
               token?: string;
               name?: string;
@@ -380,7 +422,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         syncingRef.current = false;
       }
     },
-    [applyServerSnapshot, showToast]
+    [applyServerSnapshot, authServerStatus.staticMode, showToast]
   );
 
   // Pull & keep shared server synced whenever accessSession becomes active or on periodic focus/interval
@@ -595,6 +637,52 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
+  const loginAdminWithGoogle = useCallback(
+    async (position?: string): Promise<{ ok: boolean; error?: string }> => {
+      const cleanPosition = position?.trim() || 'Admin & Pengurus';
+      try {
+        const cred = await signInWithPopup(auth, googleProvider);
+        await ensureWorkspaceReady(cred.user);
+        setAccessSession({
+          role: 'admin',
+          token: '',
+          position: cleanPosition,
+          name: cred.user.displayName || 'Admin RW 06',
+          offlineFallback: true,
+        });
+        showToast(`Berhasil masuk ke Akun Bersama (${cleanPosition}).`);
+        return { ok: true };
+      } catch (error) {
+        await firebaseSignOut(auth).catch(() => undefined);
+        const code = (error as { code?: string })?.code || '';
+        if (code === 'auth/unauthorized-domain') {
+          return {
+            ok: false,
+            error: 'Domain web ini belum ditambahkan ke Firebase Authentication (Authorized Domains).',
+          };
+        }
+        if (code === 'auth/popup-blocked') {
+          return {
+            ok: false,
+            error: 'Popup login Google diblokir browser. Izinkan popup lalu coba lagi.',
+          };
+        }
+        if (code === 'auth/popup-closed-by-user') {
+          return { ok: false, error: 'Login Google dibatalkan.' };
+        }
+        const msg = error instanceof Error ? error.message : '';
+        if (msg.includes('Missing or insufficient permissions') || msg.includes('PERMISSION_DENIED')) {
+          return {
+            ok: false,
+            error: 'Akun Google ini tidak memiliki izin Admin RW 06. Gunakan akun resmi pengurus.',
+          };
+        }
+        return { ok: false, error: msg || 'Gagal masuk dengan akun Google.' };
+      }
+    },
+    [showToast]
+  );
+
   const loginMember = useCallback(
     async (name: string, phone: string): Promise<{ ok: boolean; error?: string }> => {
       const cleanName = name.trim();
@@ -606,7 +694,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: 'Nomor WhatsApp wajib diisi dengan benar (8–20 digit).' };
       }
 
-      if (!navigator.onLine) {
+      if (!navigator.onLine || authServerStatus.staticMode) {
         setAccessSession({
           role: 'member',
           token: '',
@@ -614,7 +702,11 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
           phone: cleanPhone,
           offlineFallback: true,
         });
-        showToast(`Masuk offline sebagai Anggota (${cleanName}).`);
+        showToast(
+          authServerStatus.staticMode
+            ? `Selamat datang, ${cleanName} (Akses Anggota).`
+            : `Masuk offline sebagai Anggota (${cleanName}).`
+        );
         return { ok: true };
       }
 
@@ -625,6 +717,18 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
           headers: buildAuthHeaders(undefined, true),
           body: JSON.stringify({ name: cleanName, phone: cleanPhone }),
         });
+        const contentType = res.headers.get('content-type') || '';
+        if (res.status === 404 || res.status === 405 || !contentType.includes('application/json')) {
+          setAccessSession({
+            role: 'member',
+            token: '',
+            name: cleanName,
+            phone: cleanPhone,
+            offlineFallback: true,
+          });
+          showToast(`Selamat datang, ${cleanName} (Akses Anggota).`);
+          return { ok: true };
+        }
         const data = (await res.json()) as {
           token?: string;
           name?: string;
@@ -656,7 +760,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         return { ok: true };
       }
     },
-    [showToast]
+    [authServerStatus.staticMode, showToast]
   );
 
   const logoutAccess = useCallback(async () => {
@@ -701,6 +805,15 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       await signInWithPopup(auth, googleProvider);
       showToast('Berhasil masuk. Sinkronisasi cloud bersama aktif.');
     } catch (error) {
+      const code = (error as { code?: string })?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        showToast('Domain web ini belum terdaftar di Firebase Authorized Domains.');
+        return;
+      }
+      if (code === 'auth/popup-blocked') {
+        showToast('Popup login Google diblokir browser. Izinkan popup lalu coba lagi.');
+        return;
+      }
       const msg = error instanceof Error ? error.message : 'Gagal masuk dengan Google';
       showToast(msg);
     }
@@ -908,6 +1021,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         refreshAuthServerStatus,
         setupAdminPassword,
         loginAdmin,
+        loginAdminWithGoogle,
         loginMember,
         logoutAccess,
         signInWithGoogle,

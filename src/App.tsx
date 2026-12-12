@@ -5,7 +5,6 @@ import {
   Download,
   LayoutDashboard,
   Network,
-  Smartphone,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -114,8 +113,8 @@ function PortalShell() {
             onClick={() => void handleInstallAction()}
             className="min-h-[38px] px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <Smartphone className="w-4 h-4" />
-            <span>Install PWA</span>
+            <Download className="w-4 h-4" />
+            <span>Download App</span>
           </button>
         )}
       </header>
@@ -178,7 +177,7 @@ function PortalShell() {
               className="w-full min-h-[42px] py-2.5 px-3 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
             >
               <Download className="w-4 h-4" />
-              <span>Install Aplikasi (PWA)</span>
+              <span>Download Versi Web (PWA)</span>
             </button>
           </div>
         )}
