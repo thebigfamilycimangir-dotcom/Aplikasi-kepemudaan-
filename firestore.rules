@@ -1,0 +1,280 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'thebigfamilycimangir@gmail.com';
+    }
+
+    function isWorkspaceOwner(workspaceId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/workspaces/$(workspaceId)) &&
+        get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid;
+    }
+
+    function isWorkspaceRoleMember(workspaceId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/workspaces/$(workspaceId)/roles/$(request.auth.uid));
+    }
+
+    function canAccessWorkspace(workspaceId) {
+      return isBootstrappedAdmin() || isWorkspaceOwner(workspaceId) || isWorkspaceRoleMember(workspaceId);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidWorkspace(data) {
+      return data.keys().hasAll(['name', 'region', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'region', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.region is string && data.region.size() >= 2 && data.region.size() <= 160 &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceRole(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'grantedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'grantedBy', 'createdAt', 'updatedAt']) &&
+        data.uid is string && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.role in ['admin', 'editor'] &&
+        data.grantedBy is string && isValidId(data.grantedBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidYouthMember(data) {
+      return data.keys().hasAll(['name', 'rt', 'gender', 'dob', 'job', 'phone', 'status', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'rt', 'gender', 'dob', 'job', 'phone', 'status', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.rt in ['RT 01', 'RT 02', 'RT 03'] &&
+        data.gender in ['Laki-laki', 'Perempuan'] &&
+        data.dob is string && data.dob.size() == 10 && data.dob.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.job in ['Pelajar', 'Mahasiswa', 'Bekerja', 'Wirausaha', 'Belum Bekerja'] &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 && data.phone.matches('^[0-9+\\-\\s]{8,20}$') &&
+        data.status in ['Aktif', 'Pasif'] &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFinanceEntry(data) {
+      return data.keys().hasAll(['date', 'type', 'amount', 'desc', 'pic', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['date', 'type', 'amount', 'desc', 'pic', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.type in ['Pemasukan', 'Pengeluaran'] &&
+        (data.amount is int || data.amount is float) && data.amount >= 100 && data.amount <= 1000000000 &&
+        data.desc is string && data.desc.size() >= 2 && data.desc.size() <= 240 &&
+        data.pic is string && data.pic.size() >= 2 && data.pic.size() <= 100 &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEventItem(data) {
+      return data.keys().hasAll(['title', 'date', 'category', 'location', 'status', 'desc', 'participants', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'date', 'category', 'location', 'status', 'desc', 'participants', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.category in ['Sosial & Lingkungan', 'Olahraga', 'Rapat Koordinasi', 'Keagamaan', 'Kreativitas'] &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 160 &&
+        data.status in ['Mendatang', 'Berlangsung', 'Selesai'] &&
+        data.desc is string && data.desc.size() <= 500 &&
+        data.participants is int && data.participants >= 0 && data.participants <= 10000 &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryItem(data) {
+      return data.keys().hasAll(['name', 'category', 'qty', 'condition', 'location', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'category', 'qty', 'condition', 'location', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.category in ['Elektronik', 'Olahraga', 'Perlengkapan Acara', 'Kebersihan'] &&
+        data.qty is int && data.qty >= 1 && data.qty <= 100000 &&
+        data.condition in ['Baik', 'Perlu Perbaikan', 'Rusak'] &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 140 &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOfficer(data) {
+      return data.keys().hasAll(['role', 'name', 'rt', 'phone', 'icon', 'gradient', 'signature', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['role', 'name', 'rt', 'phone', 'icon', 'gradient', 'signature', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.role is string && data.role.size() >= 2 && data.role.size() <= 80 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.rt in ['RT 01 / RW 06', 'RT 02 / RW 06', 'RT 03 / RW 06'] &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 && data.phone.matches('^[0-9+\\-\\s]{8,20}$') &&
+        data.icon is string && data.icon.size() <= 40 &&
+        data.gradient is string && data.gradient.size() <= 80 &&
+        data.signature is string && data.signature.size() <= 50000 &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /workspaces/{workspaceId} {
+      allow get: if isValidId(workspaceId) && (isBootstrappedAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid) || isWorkspaceRoleMember(workspaceId));
+      allow list: if isBootstrappedAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid);
+      allow create: if isValidId(workspaceId) && isVerifiedUser() &&
+        isValidWorkspace(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(workspaceId) && isVerifiedUser() &&
+        isValidWorkspace(incoming()) &&
+        (isBootstrappedAdmin() || existing().ownerId == request.auth.uid) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'region', 'updatedAt']);
+      allow delete: if isValidId(workspaceId) && (isBootstrappedAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+
+      match /roles/{roleUid} {
+        allow get: if isValidId(workspaceId) && isValidId(roleUid) && (isBootstrappedAdmin() || isWorkspaceOwner(workspaceId) || (isVerifiedUser() && request.auth.uid == roleUid));
+        allow list: if isValidId(workspaceId) && (isBootstrappedAdmin() || isWorkspaceOwner(workspaceId));
+        allow create: if isValidId(workspaceId) && isValidId(roleUid) && isVerifiedUser() &&
+          isValidWorkspaceRole(incoming()) &&
+          (isBootstrappedAdmin() || isWorkspaceOwner(workspaceId)) &&
+          incoming().uid == roleUid &&
+          incoming().grantedBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(workspaceId) && isValidId(roleUid) && isVerifiedUser() &&
+          isValidWorkspaceRole(incoming()) &&
+          (isBootstrappedAdmin() || isWorkspaceOwner(workspaceId)) &&
+          incoming().uid == existing().uid &&
+          incoming().grantedBy == existing().grantedBy &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['role', 'email', 'updatedAt']);
+        allow delete: if isValidId(workspaceId) && isValidId(roleUid) && (isBootstrappedAdmin() || isWorkspaceOwner(workspaceId));
+      }
+
+      match /youthMembers/{memberId} {
+        allow get: if isValidId(workspaceId) && isValidId(memberId) && canAccessWorkspace(workspaceId);
+        allow list: if isValidId(workspaceId) && canAccessWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(memberId) && isVerifiedUser() &&
+          isValidYouthMember(incoming()) &&
+          canAccessWorkspace(workspaceId) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(workspaceId) && isValidId(memberId) && isVerifiedUser() &&
+          isValidYouthMember(incoming()) &&
+          canAccessWorkspace(workspaceId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'rt', 'gender', 'dob', 'job', 'phone', 'status', 'updatedAt']);
+        allow delete: if isValidId(workspaceId) && isValidId(memberId) && canAccessWorkspace(workspaceId);
+      }
+
+      match /financeEntries/{entryId} {
+        allow get: if isValidId(workspaceId) && isValidId(entryId) && canAccessWorkspace(workspaceId);
+        allow list: if isValidId(workspaceId) && canAccessWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(entryId) && isVerifiedUser() &&
+          isValidFinanceEntry(incoming()) &&
+          canAccessWorkspace(workspaceId) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(workspaceId) && isValidId(entryId) && isVerifiedUser() &&
+          isValidFinanceEntry(incoming()) &&
+          canAccessWorkspace(workspaceId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['date', 'type', 'amount', 'desc', 'pic', 'updatedAt']);
+        allow delete: if isValidId(workspaceId) && isValidId(entryId) && canAccessWorkspace(workspaceId);
+      }
+
+      match /events/{eventId} {
+        allow get: if isValidId(workspaceId) && isValidId(eventId) && canAccessWorkspace(workspaceId);
+        allow list: if isValidId(workspaceId) && canAccessWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(eventId) && isVerifiedUser() &&
+          isValidEventItem(incoming()) &&
+          canAccessWorkspace(workspaceId) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(workspaceId) && isValidId(eventId) && isVerifiedUser() &&
+          isValidEventItem(incoming()) &&
+          canAccessWorkspace(workspaceId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['participants', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'date', 'category', 'location', 'status', 'desc', 'participants', 'updatedAt'])
+          );
+        allow delete: if isValidId(workspaceId) && isValidId(eventId) && canAccessWorkspace(workspaceId);
+      }
+
+      match /inventoryItems/{itemId} {
+        allow get: if isValidId(workspaceId) && isValidId(itemId) && canAccessWorkspace(workspaceId);
+        allow list: if isValidId(workspaceId) && canAccessWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(itemId) && isVerifiedUser() &&
+          isValidInventoryItem(incoming()) &&
+          canAccessWorkspace(workspaceId) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(workspaceId) && isValidId(itemId) && isVerifiedUser() &&
+          isValidInventoryItem(incoming()) &&
+          canAccessWorkspace(workspaceId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'qty', 'condition', 'location', 'updatedAt']);
+        allow delete: if isValidId(workspaceId) && isValidId(itemId) && canAccessWorkspace(workspaceId);
+      }
+
+      match /officers/{officerId} {
+        allow get: if isValidId(workspaceId) && isValidId(officerId) && canAccessWorkspace(workspaceId);
+        allow list: if isValidId(workspaceId) && canAccessWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(officerId) && isVerifiedUser() &&
+          isValidOfficer(incoming()) &&
+          canAccessWorkspace(workspaceId) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(workspaceId) && isValidId(officerId) && isVerifiedUser() &&
+          isValidOfficer(incoming()) &&
+          canAccessWorkspace(workspaceId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['role', 'name', 'rt', 'phone', 'icon', 'gradient', 'signature', 'updatedAt']);
+        allow delete: if isValidId(workspaceId) && isValidId(officerId) && canAccessWorkspace(workspaceId);
+      }
+    }
+  }
+}

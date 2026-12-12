@@ -1,0 +1,2052 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ea580c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TBF Cimangir 06">
+    <meta name="description" content="Progressive Web App Organisasi Kepemudaan THE BIG FAMILY CIMANGIR 06 - RW 06, Kp. Cimangir, Dusun II, Desa Gunungsindur">
+    <title>THE BIG FAMILY CIMANGIR 06 • PWA Kepemudaan RW 06</title>
+
+    <!-- Dynamic PWA Manifest & Apple Touch Icon Placeholder -->
+    <link id="pwa-manifest" rel="manifest" href="">
+    <link id="apple-touch-icon" rel="apple-touch-icon" href="">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2canvas for PNG Poster & Card Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f8fafc; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row pb-20 md:pb-0">
+
+    <!-- MOBILE TOP HEADER -->
+    <header class="md:hidden bg-slate-900 text-white px-4 py-3.5 flex justify-between items-center sticky top-0 z-40 shadow-md">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-black text-base text-white shadow-lg shadow-orange-500/30 shrink-0">
+                06
+            </div>
+            <div class="min-w-0">
+                <h1 class="font-extrabold text-sm tracking-tight text-white truncate">THE BIG FAMILY CIMANGIR 06</h1>
+                <p class="text-[11px] text-orange-300 truncate">RW 06 • Kp. Cimangir, Ds. Gunungsindur</p>
+            </div>
+        </div>
+        <button onclick="openPwaGuideModal()" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-orange-400 rounded-xl border border-slate-700 flex items-center gap-1.5 text-xs font-bold shrink-0" title="Install Aplikasi PWA">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            <span>PWA</span>
+        </button>
+    </header>
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden md:flex md:w-72 bg-slate-900 text-slate-300 flex-col justify-between sticky top-0 h-screen shadow-2xl shrink-0 z-30">
+        <div>
+            <!-- Brand Header -->
+            <div class="p-6 border-b border-slate-800">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-400 flex items-center justify-center font-black text-xl text-white shadow-lg shadow-orange-500/30 shrink-0">
+                        06
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-base text-white leading-tight tracking-wide">THE BIG FAMILY<br><span class="text-orange-400">CIMANGIR 06</span></h1>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+                    Organisasi Kepemudaan RW 06 • Kp. Cimangir, Dusun II, Desa Gunungsindur
+                </p>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-4 space-y-1.5 font-medium text-sm">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="desktop-nav w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-white bg-orange-600 shadow-lg shadow-orange-600/30">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Beranda</span>
+                </button>
+                <button onclick="switchTab('members')" data-tab="members" class="desktop-nav w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>Data Pemuda (16–30 Thn)</span>
+                </button>
+                <button onclick="switchTab('finance')" data-tab="finance" class="desktop-nav w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span>Kas Kepemudaan</span>
+                </button>
+                <button onclick="switchTab('events')" data-tab="events" class="desktop-nav w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                    <span>Kegiatan & Agenda</span>
+                </button>
+                <button onclick="switchTab('inventory')" data-tab="inventory" class="desktop-nav w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="package" class="w-5 h-5"></i>
+                    <span>Inventaris Pemuda</span>
+                </button>
+                <button onclick="switchTab('structure')" data-tab="structure" class="desktop-nav w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="network" class="w-5 h-5"></i>
+                    <span>Struktur Pengurus</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- PWA Status & Install Card -->
+        <div class="p-4 border-t border-slate-800 space-y-3">
+            <div class="bg-slate-800/70 rounded-2xl p-3.5 border border-slate-700/70">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <span id="pwa-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        Mode Aplikasi PWA
+                    </span>
+                    <span id="network-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">Online</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mb-2.5">Pasang ke layar utama HP untuk akses cepat & offline.</p>
+                <button onclick="triggerPwaInstall()" class="w-full py-2 px-3 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-md">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Install Aplikasi (PWA)</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 flex justify-around items-center px-1 py-1.5 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-orange-600 font-bold text-[11px] flex-1">
+            <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
+            <span>Beranda</span>
+        </button>
+        <button onclick="switchTab('members')" data-tab="members" class="mobile-nav flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[11px] flex-1">
+            <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
+            <span>Pemuda</span>
+        </button>
+        <button onclick="switchTab('finance')" data-tab="finance" class="mobile-nav flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[11px] flex-1">
+            <i data-lucide="wallet" class="w-5 h-5 mb-0.5"></i>
+            <span>Kas</span>
+        </button>
+        <button onclick="switchTab('events')" data-tab="events" class="mobile-nav flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[11px] flex-1">
+            <i data-lucide="calendar-days" class="w-5 h-5 mb-0.5"></i>
+            <span>Agenda</span>
+        </button>
+        <button onclick="switchTab('inventory')" data-tab="inventory" class="mobile-nav flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[11px] flex-1">
+            <i data-lucide="package" class="w-5 h-5 mb-0.5"></i>
+            <span>Inventaris</span>
+        </button>
+        <button onclick="switchTab('structure')" data-tab="structure" class="mobile-nav flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[11px] flex-1">
+            <i data-lucide="network" class="w-5 h-5 mb-0.5"></i>
+            <span>Pengurus</span>
+        </button>
+    </nav>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+
+        <!-- INSTALL PWA BANNER (APPEARS ON BEFOREINSTALLPROMPT OR DISMISSIBLE PROMPT) -->
+        <div id="pwa-install-banner" class="hidden bg-gradient-to-r from-orange-600 to-amber-600 text-white rounded-2xl p-4 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center font-black text-lg shrink-0">
+                    06
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm">Pasang Aplikasi The Big Family Cimangir 06</h3>
+                    <p class="text-xs text-orange-100">Akses data pemuda RW 06 & agenda lebih cepat langsung dari layar utama HP.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button onclick="dismissInstallBanner()" class="px-3 py-1.5 text-xs font-semibold text-orange-100 hover:text-white rounded-xl">Nanti</button>
+                <button onclick="triggerPwaInstall()" class="px-4 py-2 bg-white text-orange-700 hover:bg-orange-50 text-xs font-extrabold rounded-xl shadow-sm flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Install Sekarang</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 1: BERANDA (DASHBOARD) ==================== -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-orange-950 rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden border border-slate-800">
+                <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-orange-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 bg-orange-500/20 text-orange-300 border border-orange-500/30 rounded-full text-xs font-bold tracking-wide">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                            <span>RW 06 • Kp. Cimangir, Dusun II, Desa Gunungsindur</span>
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold mt-3 tracking-tight">
+                            THE BIG FAMILY <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-300">CIMANGIR 06</span>
+                        </h2>
+                        <p class="text-slate-300 mt-2 text-xs md:text-sm leading-relaxed">
+                            Sistem informasi terpadu kepemudaan RW 06 (rentang usia 16–30 tahun, RT 01 – RT 03), Kec. Gunung Sindur, Kab. Bogor. Solid dalam kebersamaan, aktif berkarya untuk lingkungan.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5 shrink-0">
+                        <button onclick="switchTab('members'); openMemberModal();" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-orange-600/30 flex items-center gap-2 transition-all">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Daftar Pemuda</span>
+                        </button>
+                        <button onclick="exportDirectoryPoster()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-bold rounded-xl flex items-center gap-2 transition-all">
+                            <i data-lucide="image" class="w-4 h-4 text-amber-400"></i>
+                            <span>Kartu Info PNG</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
+                <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Pemuda (16–30)</p>
+                            <h3 id="stat-total-pemuda" class="text-2xl md:text-3xl font-extrabold text-slate-800 mt-1">0</h3>
+                        </div>
+                        <div class="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2.5">Warga RW 06 Kp. Cimangir</p>
+                </div>
+
+                <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pemuda Aktif</p>
+                            <h3 id="stat-aktif" class="text-2xl md:text-3xl font-extrabold text-emerald-600 mt-1">0</h3>
+                        </div>
+                        <div class="p-2.5 bg-emerald-100 text-emerald-600 rounded-xl">
+                            <i data-lucide="user-check" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2.5">
+                        <span id="stat-aktif-percent" class="font-bold text-emerald-600">0%</span> partisipasi aktif
+                    </p>
+                </div>
+
+                <div onclick="switchTab('finance')" class="cursor-pointer bg-white p-4 md:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-emerald-300 transition-colors">
+                    <div class="flex justify-between items-start">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Kas Pemuda</p>
+                            <h3 id="stat-saldo-kas" class="text-lg md:text-xl font-extrabold text-emerald-700 mt-1.5 truncate">Rp 0</h3>
+                        </div>
+                        <div class="p-2.5 bg-emerald-100 text-emerald-600 rounded-xl shrink-0">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2.5">Klik untuk kelola kas RW 06</p>
+                </div>
+
+                <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Unit Inventaris</p>
+                            <h3 id="stat-inventaris" class="text-2xl md:text-3xl font-extrabold text-purple-600 mt-1">0</h3>
+                        </div>
+                        <div class="p-2.5 bg-purple-100 text-purple-600 rounded-xl">
+                            <i data-lucide="package-check" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2.5">Aset kepemudaan RW 06</p>
+                </div>
+            </div>
+
+            <!-- Charts Grid: Sebaran per RT & Rasio Gender -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-2">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5 text-orange-500"></i>
+                            <span>Sebaran Pemuda per RT (Lingkungan RW 06 Cimangir)</span>
+                        </h4>
+                    </div>
+                    <div class="relative h-60 w-full">
+                        <canvas id="rtChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm md:text-base mb-4 flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-5 h-5 text-orange-500"></i>
+                            <span>Rasio Gender Pemuda</span>
+                        </h4>
+                        <div class="relative h-44 flex justify-center items-center">
+                            <canvas id="genderChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2.5 text-center">
+                        <div class="bg-blue-50 p-2.5 rounded-xl border border-blue-100">
+                            <p class="text-[11px] font-semibold text-blue-600">Laki-Laki</p>
+                            <p id="count-male" class="text-lg font-extrabold text-blue-900">0</p>
+                        </div>
+                        <div class="bg-pink-50 p-2.5 rounded-xl border border-pink-100">
+                            <p class="text-[11px] font-semibold text-pink-600">Perempuan</p>
+                            <p id="count-female" class="text-lg font-extrabold text-pink-900">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agenda Terdekat Preview -->
+            <div class="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-2">
+                        <i data-lucide="megaphone" class="w-5 h-5 text-orange-500"></i>
+                        <span>Agenda Terdekat The Big Family Cimangir 06</span>
+                    </h4>
+                    <button onclick="switchTab('events')" class="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1">
+                        <span>Semua Agenda</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <div id="dashboard-event-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <!-- Dynamic Events -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: DATA PEMUDA RW 06 ==================== -->
+        <section id="tab-members" class="tab-content hidden space-y-5">
+            <!-- Top Action Header -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-lg md:text-xl font-extrabold text-slate-800">Direktori Pemuda RW 06</h2>
+                        <span class="px-2.5 py-0.5 bg-orange-100 text-orange-700 text-[11px] font-bold rounded-full">Usia 16 – 30 Tahun</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Kp. Cimangir, Dusun II, Desa Gunungsindur (RT 01 – RT 03) • Terfilter otomatis usia 16 s/d 30 tahun</p>
+                </div>
+                    <p class="text-xs text-slate-500 mt-1">Kp. Cimangir, Dusun II, Desa Gunungsindur (RT 01 – RT 03) • Terfilter otomatis usia 16 s/d 25 tahun</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportToCSV()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Ekspor CSV</span>
+                    </button>
+                    <button onclick="exportDirectoryPoster()" class="px-3.5 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5">
+                        <i data-lucide="image" class="w-4 h-4 text-amber-700"></i>
+                        <span>Kartu PNG WA</span>
+                    </button>
+                    <button onclick="openMemberModal()" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-xl shadow-lg shadow-orange-600/25 transition-all flex items-center gap-1.5">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Tambah Pemuda</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                    <input type="text" id="search-input" oninput="filterMembers()" placeholder="Cari nama atau kesibukan..." class="w-full pl-10 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+                </div>
+
+                <div>
+                    <select id="filter-rt" onchange="filterMembers()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs md:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+                        <option value="">Semua RT (RW 06 Cimangir)</option>
+                        <option value="RT 01">RT 01 / RW 06</option>
+                        <option value="RT 02">RT 02 / RW 06</option>
+                        <option value="RT 03">RT 03 / RW 06</option>
+                    </select>
+                </div>
+
+                <div>
+                    <select id="filter-gender" onchange="filterMembers()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs md:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+                        <option value="">Semua Jenis Kelamin</option>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+
+                <div>
+                    <select id="filter-status" onchange="filterMembers()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs md:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+                        <option value="">Semua Status Keaktifan</option>
+                        <option value="Aktif">Aktif</option>
+                        <option value="Pasif">Pasif</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Mobile Cards List (Visible on small screens) -->
+            <div id="member-mobile-cards" class="md:hidden space-y-3">
+                <!-- Dynamic Mobile Cards -->
+            </div>
+
+            <!-- Desktop Table View (Visible on md+) -->
+            <div class="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                                <th class="p-4">Nama Lengkap</th>
+                                <th class="p-4">Wilayah RT</th>
+                                <th class="p-4">Jenis Kelamin</th>
+                                <th class="p-4">Tgl Lahir & Usia</th>
+                                <th class="p-4">Status / Kesibukan</th>
+                                <th class="p-4">Keaktifan</th>
+                                <th class="p-4 text-center">Kontak & Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="member-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Dynamic Table Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white px-4 py-3 rounded-2xl border border-slate-200/80 text-xs text-slate-500 flex justify-between items-center">
+                <span id="member-count-label" class="font-semibold">Menampilkan 0 pemuda</span>
+                <span class="text-slate-400">The Big Family Cimangir 06</span>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2.5: KAS KEPEMUDAAN ==================== -->
+        <section id="tab-finance" class="tab-content hidden space-y-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg md:text-xl font-extrabold text-slate-800">Kas Kepemudaan RW 06</h2>
+                    <p class="text-xs text-slate-500 mt-1">Transparansi iuran wajib, donasi, dan pengeluaran kegiatan The Big Family Cimangir 06</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportFinanceCSV()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Ekspor Kas CSV</span>
+                    </button>
+                    <button onclick="openFinanceModal()" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-xl shadow-lg shadow-orange-600/25 transition-all flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Catat Transaksi</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ringkasan Kas -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5 rounded-2xl shadow-md">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-orange-300">Saldo Akhir Kas</p>
+                    <h3 id="kas-saldo-akhir" class="text-2xl font-extrabold mt-1">Rp 0</h3>
+                    <p class="text-[11px] text-slate-400 mt-2">Dana siap pakai organisasi</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-emerald-200/80 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Total Pemasukan</p>
+                        <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-600"></i>
+                    </div>
+                    <h3 id="kas-total-masuk" class="text-xl font-extrabold text-emerald-700 mt-1">Rp 0</h3>
+                    <p class="text-[11px] text-slate-500 mt-2">Iuran rutin & pemasukan lain</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-rose-200/80 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Total Pengeluaran</p>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-600"></i>
+                    </div>
+                    <h3 id="kas-total-keluar" class="text-xl font-extrabold text-rose-700 mt-1">Rp 0</h3>
+                    <p class="text-[11px] text-slate-500 mt-2">Operasional & kegiatan RW 06</p>
+                </div>
+            </div>
+
+            <!-- Filter Kas -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3">
+                <input type="text" id="finance-search" oninput="renderFinance()" placeholder="Cari keterangan transaksi atau nama anggota..." class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20">
+                <select id="finance-filter-type" onchange="renderFinance()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs md:text-sm font-medium focus:outline-none">
+                    <option value="">Semua Jenis Transaksi</option>
+                    <option value="Pemasukan">Pemasukan (+)</option>
+                    <option value="Pengeluaran">Pengeluaran (-)</option>
+                </select>
+            </div>
+
+            <!-- Tabel Riwayat Kas -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                                <th class="p-4">Tanggal</th>
+                                <th class="p-4">Jenis</th>
+                                <th class="p-4">Keterangan</th>
+                                <th class="p-4">Penanggung Jawab</th>
+                                <th class="p-4 text-right">Nominal</th>
+                                <th class="p-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="finance-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Dynamic Finance Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: KEGIATAN & AGENDA ==================== -->
+        <section id="tab-events" class="tab-content hidden space-y-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg md:text-xl font-extrabold text-slate-800">Kegiatan & Agenda Pemuda</h2>
+                    <p class="text-xs text-slate-500 mt-1">Program kerja RW 06 Kp. Cimangir • Klik "Bagikan Poster PNG" untuk dikirim ke grup WhatsApp</p>
+                </div>
+                <button onclick="openEventModal()" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-xl shadow-lg shadow-orange-600/25 transition-all flex items-center gap-2 self-start sm:self-auto">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    <span>Buat Agenda</span>
+                </button>
+            </div>
+
+            <div id="events-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Dynamic Events -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: INVENTARIS PEMUDA ==================== -->
+        <section id="tab-inventory" class="tab-content hidden space-y-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg md:text-xl font-extrabold text-slate-800">Inventaris Pemuda RW 06</h2>
+                    <p class="text-xs text-slate-500 mt-1">Daftar perlengkapan & logistik milik The Big Family Cimangir 06</p>
+                </div>
+                <button onclick="openInventoryModal()" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-xl shadow-lg shadow-orange-600/25 transition-all flex items-center gap-2 self-start sm:self-auto">
+                    <i data-lucide="package-plus" class="w-4 h-4"></i>
+                    <span>Tambah Barang</span>
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                                <th class="p-4">Nama Perlengkapan</th>
+                                <th class="p-4">Kategori</th>
+                                <th class="p-4 text-center">Jumlah</th>
+                                <th class="p-4">Kondisi</th>
+                                <th class="p-4">Lokasi Simpan</th>
+                                <th class="p-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Dynamic Inventory -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: STRUKTUR PENGURUS ==================== -->
+        <section id="tab-structure" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 max-w-5xl mx-auto">
+                <div class="text-center sm:text-left">
+                    <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-extrabold uppercase tracking-wider">Pengurus Inti & Tanda Tangan</span>
+                    <h2 class="text-xl md:text-2xl font-extrabold text-slate-800 mt-2">THE BIG FAMILY CIMANGIR 06</h2>
+                    <p class="text-xs text-slate-500 mt-1">RW 06, Kp. Cimangir, Dusun II, Desa Gunungsindur, Kec. Gunung Sindur, Kab. Bogor</p>
+                </div>
+                <button onclick="openStructureModal()" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-xl shadow-lg shadow-orange-600/25 transition-all flex items-center gap-2 shrink-0">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>Tambah Pengurus</span>
+                </button>
+            </div>
+
+            <div id="structure-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
+                <!-- Dynamic Structure -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL: EDIT / TAMBAH STRUKTUR PENGURUS & TANDA TANGAN ==================== -->
+    <div id="modal-structure" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden my-6">
+            <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                <h3 id="modal-structure-title" class="font-bold text-base">Edit Struktur Pengurus</h3>
+                <button onclick="closeStructureModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="form-structure" onsubmit="saveStructure(event)" class="p-5 md:p-6 space-y-4 max-h-[82vh] overflow-y-auto custom-scrollbar">
+                <input type="hidden" id="struct-id">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jabatan *</label>
+                    <input type="text" id="struct-role" required placeholder="Contoh: Ketua Umum / Sekretaris" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Pengurus *</label>
+                    <input type="text" id="struct-name" required placeholder="Contoh: Rian Pratama" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Wilayah RT *</label>
+                        <select id="struct-rt" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                            <option value="RT 01 / RW 06">RT 01 / RW 06</option>
+                            <option value="RT 02 / RW 06">RT 02 / RW 06</option>
+                            <option value="RT 03 / RW 06">RT 03 / RW 06</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">No. WhatsApp *</label>
+                        <input type="tel" id="struct-phone" required placeholder="081234567890" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Kolom Tanda Tangan Digital -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Kolom Tanda Tangan Digital</label>
+                        <button type="button" onclick="clearSignaturePad()" class="text-[11px] font-bold text-rose-600 hover:underline flex items-center gap-1">
+                            <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                            <span>Hapus TTD</span>
+                        </button>
+                    </div>
+                    <div class="border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 overflow-hidden">
+                        <canvas id="signature-canvas" class="w-full h-36 touch-none cursor-crosshair block"></canvas>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">Goreskan tanda tangan di kotak atas menggunakan jari atau mouse.</p>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeStructureModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-orange-600 text-white rounded-xl text-xs font-bold hover:bg-orange-700 shadow-md">Simpan Pengurus</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: TAMBAH / EDIT PEMUDA ==================== -->
+    <div id="modal-member" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden my-6">
+            <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                <h3 id="modal-member-title" class="font-bold text-base">Tambah Data Pemuda RW 06</h3>
+                <button onclick="closeMemberModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="form-member" onsubmit="saveMember(event)" class="p-5 md:p-6 space-y-4 max-h-[82vh] overflow-y-auto custom-scrollbar">
+                <input type="hidden" id="member-id">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
+                    <input type="text" id="member-name" required placeholder="Contoh: Ahmad Fauzi" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Wilayah RT (RW 06) *</label>
+                        <select id="member-rt" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                            <option value="RT 01">RT 01 / RW 06</option>
+                            <option value="RT 02">RT 02 / RW 06</option>
+                            <option value="RT 03">RT 03 / RW 06</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jenis Kelamin *</label>
+                        <select id="member-gender" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Tanggal Lahir (Wajib Usia 16–30 Tahun) *</label>
+                        <span id="live-age-preview" class="text-xs font-bold text-orange-600"></span>
+                    </div>
+                    <input type="date" id="member-dob" oninput="previewAgeValidation()" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                    <div id="dob-error" class="hidden mt-2 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-semibold flex items-start gap-2">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-red-600 shrink-0 mt-0.5"></i>
+                        <span id="dob-error-text">Pendaftaran ditolak! Usia anggota kepemudaan RW 06 wajib antara 16 sampai 30 tahun.</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Status / Kesibukan *</label>
+                        <select id="member-job" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                            <option value="Pelajar">Pelajar</option>
+                            <option value="Mahasiswa">Mahasiswa</option>
+                            <option value="Bekerja">Bekerja</option>
+                            <option value="Wirausaha">Wirausaha</option>
+                            <option value="Belum Bekerja">Belum Bekerja</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Status Keaktifan *</label>
+                        <select id="member-status" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Pasif">Pasif</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">No. WhatsApp *</label>
+                    <input type="tel" id="member-phone" required placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeMemberModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-orange-600 text-white rounded-xl text-xs font-bold hover:bg-orange-700 shadow-md">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: TAMBAH / EDIT AGENDA ==================== -->
+    <div id="modal-event" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
+            <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                <h3 id="modal-event-title" class="font-bold text-base">Buat Agenda Kepemudaan</h3>
+                <button onclick="closeEventModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="form-event" onsubmit="saveEvent(event)" class="p-5 md:p-6 space-y-4">
+                <input type="hidden" id="event-id">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Kegiatan *</label>
+                    <input type="text" id="event-title" required placeholder="Contoh: Kerja Bakti Pemuda RW 06" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tanggal *</label>
+                        <input type="date" id="event-date" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kategori *</label>
+                        <select id="event-category" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                            <option value="Sosial & Lingkungan">Sosial & Lingkungan</option>
+                            <option value="Olahraga">Olahraga</option>
+                            <option value="Rapat Koordinasi">Rapat Koordinasi</option>
+                            <option value="Keagamaan">Keagamaan</option>
+                            <option value="Kreativitas">Kreativitas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Lokasi (RW 06) *</label>
+                        <input type="text" id="event-location" required placeholder="Balai RW 06 Kp. Cimangir" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Status *</label>
+                        <select id="event-status" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                            <option value="Mendatang">Mendatang</option>
+                            <option value="Berlangsung">Berlangsung</option>
+                            <option value="Selesai">Selesai</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Keterangan Kegiatan</label>
+                    <textarea id="event-desc" rows="3" placeholder="Informasi waktu kumpul & perlengkapan..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeEventModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-orange-600 text-white rounded-xl text-xs font-bold hover:bg-orange-700 shadow-md">Simpan Agenda</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: TAMBAH INVENTARIS ==================== -->
+    <div id="modal-inventory" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                <h3 class="font-bold text-base">Tambah Inventaris Pemuda</h3>
+                <button onclick="closeInventoryModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="form-inventory" onsubmit="saveInventory(event)" class="p-5 md:p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Perlengkapan *</label>
+                    <input type="text" id="inv-name" required placeholder="Contoh: Sound System Portable" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kategori</label>
+                        <select id="inv-category" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                            <option value="Elektronik">Elektronik</option>
+                            <option value="Olahraga">Olahraga</option>
+                            <option value="Perlengkapan Acara">Perlengkapan Acara</option>
+                            <option value="Kebersihan">Kebersihan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jumlah Unit *</label>
+                        <input type="number" id="inv-qty" min="1" value="1" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kondisi</label>
+                        <select id="inv-condition" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                            <option value="Baik">Baik</option>
+                            <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+                            <option value="Rusak">Rusak</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Lokasi Simpan</label>
+                        <input type="text" id="inv-location" value="Sekretariat RW 06" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeInventoryModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-orange-600 text-white rounded-xl text-xs font-bold hover:bg-orange-700 shadow-md">Simpan Barang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CATAT TRANSAKSI KAS ==================== -->
+    <div id="modal-finance" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                <h3 class="font-bold text-base">Catat Transaksi Kas Pemuda</h3>
+                <button onclick="closeFinanceModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="form-finance" onsubmit="saveFinance(event)" class="p-5 md:p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jenis Transaksi *</label>
+                        <select id="fin-type" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                            <option value="Pemasukan">Pemasukan (+)</option>
+                            <option value="Pengeluaran">Pengeluaran (-)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tanggal *</label>
+                        <input type="date" id="fin-date" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nominal (Rp) *</label>
+                    <input type="number" id="fin-amount" min="100" step="100" required placeholder="Contoh: 50000" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Keterangan *</label>
+                    <input type="text" id="fin-desc" required placeholder="Contoh: Iuran Kas Bulanan RT 01 / Beli Konsumsi Kerja Bakti" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Penyetor / Penerima *</label>
+                    <input type="text" id="fin-pic" required placeholder="Contoh: Siti Nurhaliza (Bendahara)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeFinanceModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-orange-600 text-white rounded-xl text-xs font-bold hover:bg-orange-700 shadow-md">Simpan Transaksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PANDUAN INSTALL PWA (ANDROID & iOS) ==================== -->
+    <div id="modal-pwa-guide" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-slate-900 to-orange-950 text-white p-5 flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-orange-500 flex items-center justify-center font-black text-sm">06</div>
+                    <div>
+                        <h3 class="font-bold text-sm">Install Aplikasi (PWA)</h3>
+                        <p class="text-[11px] text-orange-300">The Big Family Cimangir 06</p>
+                    </div>
+                </div>
+                <button onclick="closePwaGuideModal()" class="text-slate-300 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 text-xs text-slate-600">
+                <div id="native-install-box" class="hidden p-3.5 bg-orange-50 border border-orange-200 rounded-2xl flex items-center justify-between gap-3">
+                    <div>
+                        <p class="font-bold text-orange-900">Perangkat Mendukung Install Otomatis</p>
+                        <p class="text-[11px] text-orange-700 mt-0.5">Klik tombol di samping untuk memasang ikon aplikasi.</p>
+                    </div>
+                    <button onclick="triggerPwaInstall()" class="px-3.5 py-2 bg-orange-600 text-white font-bold rounded-xl shrink-0 shadow">Install</button>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5">
+                    <p class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Pengguna Android (Google Chrome)</span>
+                    </p>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-600">
+                        <li>Ketuk ikon menu <strong>titik tiga (⋮)</strong> di pojok kanan atas Chrome.</li>
+                        <li>Pilih <strong>"Tambahkan ke layar utama"</strong> atau <strong>"Install aplikasi"</strong>.</li>
+                        <li>Konfirmasi dengan menekan <strong>Install / Tambahkan</strong>.</li>
+                    </ol>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5">
+                    <p class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="compass" class="w-4 h-4 text-blue-600"></i>
+                        <span>Pengguna iPhone / iPad (Safari)</span>
+                    </p>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-600">
+                        <li>Ketuk ikon <strong>Bagikan (Share)</strong> di bagian bawah layar Safari.</li>
+                        <li>Gulir ke bawah dan pilih <strong>"Tambahkan ke Layar Utama" (Add to Home Screen)</strong>.</li>
+                        <li>Ketuk <strong>Tambah (Add)</strong> di pojok kanan atas.</li>
+                    </ol>
+                </div>
+
+                <button onclick="closePwaGuideModal()" class="w-full py-2.5 bg-slate-900 text-white font-bold rounded-xl">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PREVIEW & DOWNLOAD POSTER PNG ==================== -->
+    <div id="modal-poster" class="fixed inset-0 bg-slate-900/75 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden my-6">
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+                <h3 class="font-bold text-sm flex items-center gap-2">
+                    <i data-lucide="image" class="w-4 h-4 text-orange-400"></i>
+                    <span>Pratinjau Poster WhatsApp (PNG)</span>
+                </h3>
+                <button onclick="closePosterModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-4 bg-slate-100 flex justify-center">
+                <!-- CAPTURE TARGET FOR HTML2CANVAS -->
+                <div id="poster-capture-area" class="w-full max-w-[360px] bg-gradient-to-br from-slate-900 via-slate-800 to-orange-950 text-white rounded-2xl p-6 shadow-xl border border-orange-500/30 relative overflow-hidden">
+                    <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-500 to-amber-400 flex items-center justify-center font-black text-lg text-white">
+                                06
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-orange-400">Organisasi Kepemudaan</p>
+                                <h4 class="font-extrabold text-sm tracking-tight">THE BIG FAMILY CIMANGIR 06</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="poster-dynamic-body" class="space-y-3">
+                        <!-- Injected dynamically before capture -->
+                    </div>
+
+                    <div class="mt-5 pt-3 border-t border-white/15 flex items-center justify-between text-[10px] text-slate-300">
+                        <span>RW 06 • Kp. Cimangir, Ds. Gunungsindur</span>
+                        <span class="text-orange-400 font-bold">#PemudaCimangir06</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-slate-100 flex gap-2.5">
+                <button onclick="closePosterModal()" class="flex-1 py-2.5 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50">Tutup</button>
+                <button onclick="downloadGeneratedPoster()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md flex items-center justify-center gap-1.5">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Unduh PNG</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM TOAST NOTIFICATION -->
+    <div id="toast-box" class="fixed top-4 right-4 z-[60] hidden max-w-xs bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 text-xs font-semibold flex items-center gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toast-message">Berhasil disimpan</span>
+    </div>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script>
+        // ==========================================
+        // 1. PWA INFRASTRUCTURE (MANIFEST & SW)
+        // ==========================================
+        let deferredInstallPrompt = null;
+
+        function initPwaInfrastructure() {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ea580c"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="220">06</text></svg>`;
+            const iconDataUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+            const appleTouch = document.getElementById('apple-touch-icon');
+            if (appleTouch) appleTouch.href = iconDataUrl;
+
+            const manifestObj = {
+                name: 'THE BIG FAMILY CIMANGIR 06',
+                short_name: 'TBF Cimangir 06',
+                description: 'Aplikasi Kepemudaan RW 06 Kp. Cimangir, Dusun II, Desa Gunungsindur',
+                start_url: './',
+                display: 'standalone',
+                background_color: '#0f172a',
+                theme_color: '#ea580c',
+                icons: [
+                    { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestEl = document.getElementById('pwa-manifest');
+            if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                const swCode = `
+                    const CACHE_NAME = 'tbf-cimangir-06-v2';
+                    self.addEventListener('install', e => self.skipWaiting());
+                    self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+                    self.addEventListener('fetch', e => {
+                        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                document.getElementById('pwa-install-banner')?.classList.remove('hidden');
+                document.getElementById('native-install-box')?.classList.remove('hidden');
+            });
+
+            const updateNetStatus = () => {
+                const badge = document.getElementById('network-badge');
+                const dot = document.getElementById('pwa-status-dot');
+                if (!badge || !dot) return;
+                if (navigator.onLine) {
+                    badge.textContent = 'Online';
+                    badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold';
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                } else {
+                    badge.textContent = 'Offline';
+                    badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold';
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                }
+            };
+            window.addEventListener('online', updateNetStatus);
+            window.addEventListener('offline', updateNetStatus);
+            updateNetStatus();
+        }
+
+        function triggerPwaInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then(() => {
+                    deferredInstallPrompt = null;
+                    document.getElementById('pwa-install-banner')?.classList.add('hidden');
+                });
+            } else {
+                openPwaGuideModal();
+            }
+        }
+
+        function dismissInstallBanner() {
+            document.getElementById('pwa-install-banner')?.classList.add('hidden');
+        }
+
+        function openPwaGuideModal() {
+            document.getElementById('modal-pwa-guide')?.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePwaGuideModal() {
+            document.getElementById('modal-pwa-guide')?.classList.add('hidden');
+        }
+
+        // ==========================================
+        // 2. DATA STATE (RW 06 KP. CIMANGIR 16–30 THN)
+        // ==========================================
+        const MIN_YOUTH_AGE = 16;
+        const MAX_YOUTH_AGE = 30;
+
+        function isEligibleYouth(member) {
+            const age = calculateExactAge(member.dob);
+            const validRt = ['RT 01', 'RT 02', 'RT 03'].includes(member.rt);
+            return age >= MIN_YOUTH_AGE && age <= MAX_YOUTH_AGE && validRt;
+        }
+
+        const defaultMembers = [
+            { id: 101, name: 'Rian Pratama', rt: 'RT 01', gender: 'Laki-laki', dob: '1999-05-14', job: 'Bekerja', phone: '085712345678', status: 'Aktif' },
+            { id: 102, name: 'Bagas Aditya', rt: 'RT 02', gender: 'Laki-laki', dob: '2001-04-12', job: 'Wirausaha', phone: '081298765432', status: 'Aktif' },
+            { id: 103, name: 'Siti Nurhaliza', rt: 'RT 03', gender: 'Perempuan', dob: '2003-08-23', job: 'Mahasiswa', phone: '081311223344', status: 'Aktif' },
+            { id: 104, name: 'Dhea Ananda', rt: 'RT 01', gender: 'Perempuan', dob: '2008-02-18', job: 'Pelajar', phone: '087890123456', status: 'Aktif' },
+            { id: 105, name: 'Fikri Haikal', rt: 'RT 02', gender: 'Laki-laki', dob: '1998-06-30', job: 'Bekerja', phone: '081233445566', status: 'Aktif' },
+            { id: 106, name: 'Anisa Rahma', rt: 'RT 01', gender: 'Perempuan', dob: '2002-12-14', job: 'Mahasiswa', phone: '089677889900', status: 'Aktif' },
+            { id: 107, name: 'Dimas Saputra', rt: 'RT 03', gender: 'Laki-laki', dob: '2006-09-09', job: 'Pelajar', phone: '085699887766', status: 'Pasif' },
+            { id: 108, name: 'Nabila Putri', rt: 'RT 02', gender: 'Perempuan', dob: '2004-11-21', job: 'Mahasiswa', phone: '081355443322', status: 'Aktif' }
+        ];
+
+        const defaultEvents = [
+            {
+                id: 201,
+                title: 'Kerja Bakti Lingkungan RW 06 Cimangir',
+                date: '2026-12-20',
+                category: 'Sosial & Lingkungan',
+                location: 'Sepanjang Jalan & Saluran Air RW 06',
+                status: 'Mendatang',
+                desc: 'Aksi bersih-bersih lingkungan RT 01 s/d RT 03 Kp. Cimangir bersama seluruh pemuda The Big Family 06.',
+                participants: 24
+            },
+            {
+                id: 202,
+                title: 'Turnamen Futsal Pemuda Cimangir Cup',
+                date: '2026-12-27',
+                category: 'Olahraga',
+                location: 'Lapangan Olahraga Kp. Cimangir',
+                status: 'Mendatang',
+                desc: 'Turnamen persahabatan antar RT (RT 01–RT 03) di RW 06 Dusun II Desa Gunungsindur untuk mempererat solidaritas pemuda.',
+                participants: 32
+            },
+            {
+                id: 203,
+                title: 'Rapat Koordinasi Pengurus & Anggota',
+                date: '2026-12-13',
+                category: 'Rapat Koordinasi',
+                location: 'Balai Warga RW 06 Kp. Cimangir',
+                status: 'Berlangsung',
+                desc: 'Evaluasi kegiatan akhir tahun dan pendataan anggota pemuda baru usia 16 sampai 25 tahun.',
+                participants: 18
+            }
+        ];
+
+        const defaultInventory = [
+            { id: 301, name: 'Sound System Portable Wireless', category: 'Elektronik', qty: 2, condition: 'Baik', location: 'Sekretariat RW 06' },
+            { id: 302, name: 'Tenda Lipat Kegiatan (3x3m)', category: 'Perlengkapan Acara', qty: 3, condition: 'Baik', location: 'Gudang RW 06 Cimangir' },
+            { id: 303, name: 'Bola Futsal & Net Voli', category: 'Olahraga', qty: 5, condition: 'Baik', location: 'Sekretariat RW 06' },
+            { id: 304, name: 'Peralatan Kerja Bakti (Cangkul & Sapu)', category: 'Kebersihan', qty: 8, condition: 'Baik', location: 'Pos Ronda RT 02 / RW 06' }
+        ];
+
+        const defaultFinance = [
+            { id: 401, date: '2026-12-01', type: 'Pemasukan', amount: 1250000, desc: 'Saldo Awal Kas The Big Family Cimangir 06', pic: 'Siti Nurhaliza (Bendahara)' },
+            { id: 402, date: '2026-12-05', type: 'Pemasukan', amount: 450000, desc: 'Iuran Wajib Pemuda RT 01 – RT 03 Bulan Desember', pic: 'Bagas Aditya' },
+            { id: 403, date: '2026-12-08', type: 'Pengeluaran', amount: 220000, desc: 'Pembelian Bola Futsal & Perlengkapan Latihan', pic: 'Fikri Haikal' },
+            { id: 404, date: '2026-12-10', type: 'Pengeluaran', amount: 130000, desc: 'Konsumsi Rapat Koordinasi Pengurus RW 06', pic: 'Anisa Rahma' }
+        const defaultStructureData = [
+            { id: 501, role: 'Ketua Umum', name: 'Rian Pratama', rt: 'RT 01 / RW 06', phone: '085712345678', icon: 'crown', gradient: 'from-orange-500 to-amber-500', signature: '' },
+            { id: 502, role: 'Wakil Ketua', name: 'Bagas Aditya', rt: 'RT 02 / RW 06', phone: '081298765432', icon: 'shield-check', gradient: 'from-blue-600 to-indigo-600', signature: '' },
+            { id: 503, role: 'Sekretaris', name: 'Anisa Rahma', rt: 'RT 01 / RW 06', phone: '089677889900', icon: 'file-text', gradient: 'from-emerald-500 to-teal-600', signature: '' },
+            { id: 504, role: 'Bendahara', name: 'Siti Nurhaliza', rt: 'RT 03 / RW 06', phone: '081311223344', icon: 'wallet', gradient: 'from-purple-500 to-pink-600', signature: '' },
+            { id: 505, role: 'Koord. Olahraga & Seni', name: 'Fikri Haikal', rt: 'RT 02 / RW 06', phone: '081233445566', icon: 'trophy', gradient: 'from-rose-500 to-red-600', signature: '' },
+            { id: 506, role: 'Koord. Humas & Sosmed', name: 'Dhea Ananda', rt: 'RT 03 / RW 06', phone: '087890123456', icon: 'megaphone', gradient: 'from-cyan-500 to-blue-600', signature: '' }
+        ];
+
+        let members = JSON.parse(localStorage.getItem('tbf_cimangir06_members')) || defaultMembers;
+        let events = JSON.parse(localStorage.getItem('tbf_cimangir06_events')) || defaultEvents;
+        let inventory = JSON.parse(localStorage.getItem('tbf_cimangir06_inventory')) || defaultInventory;
+        let finance = JSON.parse(localStorage.getItem('tbf_cimangir06_finance')) || defaultFinance;
+        let structureData = JSON.parse(localStorage.getItem('tbf_cimangir06_structure')) || defaultStructureData;
+        let rsvpLog = JSON.parse(localStorage.getItem('tbf_cimangir06_rsvp')) || {};
+
+        let rtChartInstance = null;
+        let genderChartInstance = null;
+        let currentPosterFilename = 'poster-tbf-cimangir-06.png';
+
+        function saveAllState() {
+            localStorage.setItem('tbf_cimangir06_members', JSON.stringify(members));
+            localStorage.setItem('tbf_cimangir06_events', JSON.stringify(events));
+            localStorage.setItem('tbf_cimangir06_inventory', JSON.stringify(inventory));
+            localStorage.setItem('tbf_cimangir06_finance', JSON.stringify(finance));
+            localStorage.setItem('tbf_cimangir06_structure', JSON.stringify(structureData));
+            localStorage.setItem('tbf_cimangir06_rsvp', JSON.stringify(rsvpLog));
+            updateDashboard();
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('hidden');
+            lucide.createIcons();
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+        }
+
+        // ==========================================
+        // 3. STRICT AGE CALCULATION (16 - 25 YEARS)
+        // ==========================================
+        function calculateExactAge(dobString) {
+            if (!dobString) return null;
+            const today = new Date();
+            const birthDate = new Date(dobString);
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            return age;
+        }
+
+        function previewAgeValidation() {
+            const dobVal = document.getElementById('member-dob').value;
+            const previewEl = document.getElementById('live-age-preview');
+            const errorBox = document.getElementById('dob-error');
+            const errorText = document.getElementById('dob-error-text');
+
+            if (!dobVal) {
+                previewEl.textContent = '';
+                errorBox.classList.add('hidden');
+                return;
+            }
+
+            const age = calculateExactAge(dobVal);
+            previewEl.textContent = `Usia: ${age} Tahun`;
+
+            if (age < MIN_YOUTH_AGE || age > MAX_YOUTH_AGE) {
+                previewEl.className = 'text-xs font-extrabold text-red-600';
+                errorText.textContent = `Usia terhitung ${age} tahun. Sesuai ketentuan organisasi, anggota kepemudaan RW 06 wajib berusia ${MIN_YOUTH_AGE} sampai ${MAX_YOUTH_AGE} tahun.`;
+                errorBox.classList.remove('hidden');
+            } else {
+                previewEl.className = 'text-xs font-extrabold text-emerald-600';
+                errorBox.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 4. NAVIGATION SWITCHER
+        // ==========================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            // Desktop active state
+            document.querySelectorAll('.desktop-nav').forEach(btn => {
+                const isTarget = btn.getAttribute('data-tab') === tabId;
+                if (isTarget) {
+                    btn.classList.add('bg-orange-600', 'text-white', 'shadow-lg', 'shadow-orange-600/30');
+                    btn.classList.remove('hover:bg-slate-800', 'text-slate-300');
+                } else {
+                    btn.classList.remove('bg-orange-600', 'text-white', 'shadow-lg', 'shadow-orange-600/30');
+                    btn.classList.add('hover:bg-slate-800', 'text-slate-300');
+                }
+            });
+
+            // Mobile bottom nav active state
+            document.querySelectorAll('.mobile-nav').forEach(btn => {
+                const isTarget = btn.getAttribute('data-tab') === tabId;
+                if (isTarget) {
+                    btn.classList.add('text-orange-600', 'font-bold', 'bg-orange-50');
+                    btn.classList.remove('text-slate-500', 'font-medium');
+                } else {
+                    btn.classList.remove('text-orange-600', 'font-bold', 'bg-orange-50');
+                    btn.classList.add('text-slate-500', 'font-medium');
+                }
+            });
+
+            if (tabId === 'dashboard') renderCharts();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 5. DASHBOARD & CHARTS
+        // ==========================================
+        function updateDashboard() {
+            const validYouth = members.filter(isEligibleYouth);
+            const total = validYouth.length;
+            const activeCount = validYouth.filter(m => m.status === 'Aktif').length;
+            const activePct = total > 0 ? Math.round((activeCount / total) * 100) : 0;
+
+            const males = validYouth.filter(m => m.gender === 'Laki-laki').length;
+            const females = validYouth.filter(m => m.gender === 'Perempuan').length;
+
+            document.getElementById('stat-total-pemuda').textContent = total;
+            document.getElementById('stat-aktif').textContent = activeCount;
+            document.getElementById('stat-aktif-percent').textContent = `${activePct}%`;
+            const totalIn = finance.filter(f => f.type === 'Pemasukan').reduce((s, f) => s + Number(f.amount || 0), 0);
+            const totalOut = finance.filter(f => f.type === 'Pengeluaran').reduce((s, f) => s + Number(f.amount || 0), 0);
+            const saldoKas = totalIn - totalOut;
+            const saldoEl = document.getElementById('stat-saldo-kas');
+            if (saldoEl) saldoEl.textContent = formatRupiah(saldoKas);
+            document.getElementById('stat-inventaris').textContent = inventory.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+
+            document.getElementById('count-male').textContent = males;
+            document.getElementById('count-female').textContent = females;
+
+            // Dashboard Event Preview
+            const dashEvents = document.getElementById('dashboard-event-list');
+            dashEvents.innerHTML = events.slice(0, 2).map(ev => `
+                <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/70 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-orange-100 text-orange-700 flex flex-col items-center justify-center font-extrabold text-xs shrink-0">
+                            <span>${new Date(ev.date).getDate()}</span>
+                            <span class="text-[9px] uppercase">${new Date(ev.date).toLocaleString('id-ID', { month: 'short' })}</span>
+                        </div>
+                        <div class="min-w-0">
+                            <h5 class="font-bold text-slate-800 text-xs md:text-sm truncate">${ev.title}</h5>
+                            <p class="text-[11px] text-slate-500 truncate mt-0.5">${ev.location}</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 text-[10px] font-bold rounded-full shrink-0 ${
+                        ev.status === 'Mendatang' ? 'bg-blue-100 text-blue-700' :
+                        ev.status === 'Berlangsung' ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-600'
+                    }">${ev.status}</span>
+                </div>
+            `).join('');
+
+            renderCharts();
+            lucide.createIcons();
+        }
+
+        function renderCharts() {
+            if (typeof Chart === 'undefined') return;
+            const validYouth = members.filter(isEligibleYouth);
+
+            // Sebaran per RT in RW 06 (RT 01 - RT 03)
+            const rtCounts = { 'RT 01': 0, 'RT 02': 0, 'RT 03': 0 };
+            validYouth.forEach(m => {
+                if (rtCounts[m.rt] !== undefined) rtCounts[m.rt]++;
+            });
+
+            const ctxRt = document.getElementById('rtChart')?.getContext('2d');
+            if (ctxRt) {
+                if (rtChartInstance) rtChartInstance.destroy();
+                rtChartInstance = new Chart(ctxRt, {
+                    type: 'bar',
+                    data: {
+                        labels: ['RT 01 / RW 06', 'RT 02 / RW 06', 'RT 03 / RW 06'],
+                        datasets: [{
+                            label: 'Jumlah Pemuda (16–30 Thn)',
+                            data: Object.values(rtCounts),
+                            backgroundColor: ['#f97316', '#3b82f6', '#10b981'],
+                            borderRadius: 10,
+                            barThickness: 44
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { precision: 0 } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // Rasio Gender
+            const males = validYouth.filter(m => m.gender === 'Laki-laki').length;
+            const females = validYouth.filter(m => m.gender === 'Perempuan').length;
+            const ctxGender = document.getElementById('genderChart')?.getContext('2d');
+            if (ctxGender) {
+                if (genderChartInstance) genderChartInstance.destroy();
+                genderChartInstance = new Chart(ctxGender, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Laki-laki', 'Perempuan'],
+                        datasets: [{
+                            data: [males, females],
+                            backgroundColor: ['#3b82f6', '#ec4899'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } },
+                        cutout: '68%'
+                    }
+                });
+            }
+        }
+
+        // ==========================================
+        // 6. DIREKTORI PEMUDA RW 06 (16 - 25 TAHUN)
+        // ==========================================
+        function formatWaNumber(phone) {
+            let clean = (phone || '').replace(/[^0-9]/g, '');
+            if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+            return clean;
+        }
+
+        function renderMembers(list = null) {
+            const baseData = (list || members).filter(isEligibleYouth);
+            document.getElementById('member-count-label').textContent = `Menampilkan ${baseData.length} pemuda RW 06 (16–30 tahun)`;
+
+            const tbody = document.getElementById('member-table-body');
+            const mobileContainer = document.getElementById('member-mobile-cards');
+
+            if (baseData.length === 0) {
+                const emptyHtml = `<div class="text-center py-10 text-slate-400 text-xs">Tidak ada data pemuda RW 06 (usia 16–30 tahun) yang sesuai filter.</div>`;
+                tbody.innerHTML = `<tr><td colspan="7">${emptyHtml}</td></tr>`;
+                mobileContainer.innerHTML = emptyHtml;
+                return;
+            }
+
+            // Desktop Table Rows
+            tbody.innerHTML = baseData.map(m => {
+                const age = calculateExactAge(m.dob);
+                const waLink = `https://wa.me/${formatWaNumber(m.phone)}?text=${encodeURIComponent('Halo ' + m.name + ', salam pemuda The Big Family Cimangir 06!')}`;
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-4 font-bold text-slate-800">${m.name}</td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-1 bg-orange-50 text-orange-700 border border-orange-200/70 rounded-lg text-xs font-bold">${m.rt} / RW 06</span>
+                        </td>
+                        <td class="p-4 text-xs font-semibold ${m.gender === 'Laki-laki' ? 'text-blue-600' : 'text-pink-600'}">${m.gender}</td>
+                        <td class="p-4">
+                            <div class="font-bold text-slate-800 text-xs">${age} Tahun</div>
+                            <div class="text-[11px] text-slate-400">${m.dob}</div>
+                        </td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">${m.job}</span>
+                        </td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${m.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                ${m.status}
+                            </span>
+                        </td>
+                        <td class="p-4">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <a href="${waLink}" target="_blank" class="p-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded-xl" title="Chat WhatsApp">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                </a>
+                                <button onclick="editMember(${m.id})" class="p-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-xl" title="Edit Data">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteMember(${m.id})" class="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl" title="Hapus Data">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Mobile Cards
+            mobileContainer.innerHTML = baseData.map(m => {
+                const age = calculateExactAge(m.dob);
+                const waLink = `https://wa.me/${formatWaNumber(m.phone)}?text=${encodeURIComponent('Halo ' + m.name + ', salam pemuda The Big Family Cimangir 06!')}`;
+                return `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-extrabold text-slate-800 text-sm">${m.name}</h4>
+                                    <span class="px-2 py-0.5 bg-orange-100 text-orange-700 text-[10px] font-bold rounded-md">${m.rt}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">${m.gender} • <strong class="text-slate-700">${age} Tahun</strong> (${m.dob})</p>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${m.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                ${m.status}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between pt-2.5 border-t border-slate-100">
+                            <span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-[11px] font-semibold">${m.job}</span>
+                            <div class="flex items-center gap-1.5">
+                                <a href="${waLink}" target="_blank" class="px-3 py-1.5 bg-emerald-600 text-white rounded-xl text-xs font-bold flex items-center gap-1">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                    <span>WA</span>
+                                </a>
+                                <button onclick="editMember(${m.id})" class="p-2 bg-slate-100 text-blue-600 rounded-xl">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="deleteMember(${m.id})" class="p-2 bg-slate-100 text-red-600 rounded-xl">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function filterMembers() {
+            const q = document.getElementById('search-input').value.toLowerCase();
+            const rt = document.getElementById('filter-rt').value;
+            const gender = document.getElementById('filter-gender').value;
+            const status = document.getElementById('filter-status').value;
+
+            const filtered = members.filter(m => {
+                const matchQ = m.name.toLowerCase().includes(q) || m.job.toLowerCase().includes(q);
+                const matchRt = !rt || m.rt === rt;
+                const matchGender = !gender || m.gender === gender;
+                const matchStatus = !status || m.status === status;
+                return matchQ && matchRt && matchGender && matchStatus;
+            });
+
+            renderMembers(filtered);
+        }
+
+        function openMemberModal(member = null) {
+            document.getElementById('form-member').reset();
+            document.getElementById('member-id').value = '';
+            document.getElementById('dob-error').classList.add('hidden');
+            document.getElementById('live-age-preview').textContent = '';
+            document.getElementById('modal-member-title').textContent = 'Tambah Data Pemuda RW 06';
+
+            if (member) {
+                document.getElementById('modal-member-title').textContent = 'Edit Data Pemuda RW 06';
+                document.getElementById('member-id').value = member.id;
+                document.getElementById('member-name').value = member.name;
+                document.getElementById('member-rt').value = member.rt;
+                document.getElementById('member-gender').value = member.gender;
+                document.getElementById('member-dob').value = member.dob;
+                document.getElementById('member-job').value = member.job;
+                document.getElementById('member-status').value = member.status;
+                document.getElementById('member-phone').value = member.phone;
+                previewAgeValidation();
+            }
+
+            document.getElementById('modal-member').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeMemberModal() {
+            document.getElementById('modal-member').classList.add('hidden');
+        }
+
+        function saveMember(e) {
+            e.preventDefault();
+            const dob = document.getElementById('member-dob').value;
+            const age = calculateExactAge(dob);
+
+            if (age < MIN_YOUTH_AGE || age > MAX_YOUTH_AGE) {
+                previewAgeValidation();
+                return;
+            }
+
+            const id = document.getElementById('member-id').value;
+            const payload = {
+                id: id ? Number(id) : Date.now(),
+                name: document.getElementById('member-name').value.trim(),
+                rt: document.getElementById('member-rt').value,
+                gender: document.getElementById('member-gender').value,
+                dob: dob,
+                job: document.getElementById('member-job').value,
+                status: document.getElementById('member-status').value,
+                phone: document.getElementById('member-phone').value.trim()
+            };
+
+            if (id) {
+                const idx = members.findIndex(m => m.id === Number(id));
+                if (idx !== -1) members[idx] = payload;
+                showToast('Data pemuda berhasil diperbarui');
+            } else {
+                members.unshift(payload);
+                showToast('Pemuda baru RW 06 berhasil ditambahkan');
+            }
+
+            saveAllState();
+            filterMembers();
+            closeMemberModal();
+        }
+
+        function editMember(id) {
+            const m = members.find(item => item.id === id);
+            if (m) openMemberModal(m);
+        }
+
+        function deleteMember(id) {
+            members = members.filter(m => m.id !== id);
+            saveAllState();
+            filterMembers();
+            showToast('Data pemuda dihapus');
+        }
+
+        function exportToCSV() {
+            const validYouth = members.filter(isEligibleYouth);
+            let csv = 'Nama Lengkap,Wilayah RT,Jenis Kelamin,Tanggal Lahir,Usia (Tahun),Status/Kesibukan,No WhatsApp,Keaktifan\n';
+            validYouth.forEach(m => {
+                csv += `"${m.name}","${m.rt} / RW 06","${m.gender}","${m.dob}",${calculateExactAge(m.dob)},"${m.job}","${m.phone}","${m.status}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Data-Pemuda-TBF-Cimangir-06-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            showToast('File CSV berhasil diunduh');
+        }
+
+        // ==========================================
+        // 7. AGENDA & RSVP + POSTER PNG GENERATOR
+        // ==========================================
+        function renderEvents() {
+            const container = document.getElementById('events-grid-container');
+            if (events.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-xs">Belum ada agenda kegiatan RW 06.</div>`;
+                return;
+            }
+
+            container.innerHTML = events.map(ev => {
+                const hasRsvp = Boolean(rsvpLog[ev.id]);
+                const badgeClass = ev.status === 'Mendatang' ? 'bg-blue-100 text-blue-700' :
+                                   ev.status === 'Berlangsung' ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-600';
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between overflow-hidden">
+                        <div class="p-5 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-1 bg-orange-100 text-orange-700 text-[11px] font-bold rounded-lg">${ev.category}</span>
+                                <span class="px-2.5 py-1 text-[11px] font-bold rounded-full ${badgeClass}">${ev.status}</span>
+                            </div>
+                            <h3 class="font-extrabold text-slate-800 text-base leading-snug">${ev.title}</h3>
+                            <p class="text-xs text-slate-500 leading-relaxed">${ev.desc || '-'}</p>
+                            <div class="pt-2 space-y-1.5 text-xs text-slate-600">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="calendar" class="w-4 h-4 text-orange-500 shrink-0"></i>
+                                    <span>${new Date(ev.date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-orange-500 shrink-0"></i>
+                                    <span>${ev.location}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-slate-50 border-t border-slate-100 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <button onclick="toggleEventRsvp(${ev.id})" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                                    hasRsvp ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
+                                }">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                    <span>${hasRsvp ? 'Terkonfirmasi' : 'Konfirmasi Hadir'} (${ev.participants || 0})</span>
+                                </button>
+                                <button onclick="openEventPoster(${ev.id})" class="py-2 px-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm" title="Bagikan Poster PNG ke WhatsApp">
+                                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                                    <span>Poster PNG</span>
+                                </button>
+                            </div>
+                            <div class="flex justify-end gap-2 pt-1 border-t border-slate-200/60">
+                                <button onclick="editEvent(${ev.id})" class="text-[11px] font-semibold text-blue-600 hover:underline">Edit</button>
+                                <span class="text-slate-300">•</span>
+                                <button onclick="deleteEvent(${ev.id})" class="text-[11px] font-semibold text-red-600 hover:underline">Hapus</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function toggleEventRsvp(id) {
+            const ev = events.find(e => e.id === id);
+            if (!ev) return;
+            if (rsvpLog[id]) {
+                delete rsvpLog[id];
+                ev.participants = Math.max(0, (ev.participants || 1) - 1);
+                showToast('Konfirmasi kehadiran dibatalkan');
+            } else {
+                rsvpLog[id] = true;
+                ev.participants = (ev.participants || 0) + 1;
+                showToast('Kehadiran Anda tercatat untuk agenda RW 06!');
+            }
+            saveAllState();
+            renderEvents();
+        }
+
+        function openEventModal(ev = null) {
+            document.getElementById('form-event').reset();
+            document.getElementById('event-id').value = '';
+            document.getElementById('modal-event-title').textContent = 'Buat Agenda Kepemudaan';
+
+            if (ev) {
+                document.getElementById('modal-event-title').textContent = 'Edit Agenda Kepemudaan';
+                document.getElementById('event-id').value = ev.id;
+                document.getElementById('event-title').value = ev.title;
+                document.getElementById('event-date').value = ev.date;
+                document.getElementById('event-category').value = ev.category;
+                document.getElementById('event-location').value = ev.location;
+                document.getElementById('event-status').value = ev.status;
+                document.getElementById('event-desc').value = ev.desc || '';
+            }
+            document.getElementById('modal-event').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeEventModal() {
+            document.getElementById('modal-event').classList.add('hidden');
+        }
+
+        function saveEvent(e) {
+            e.preventDefault();
+            const id = document.getElementById('event-id').value;
+            const prev = events.find(item => item.id === Number(id));
+            const payload = {
+                id: id ? Number(id) : Date.now(),
+                title: document.getElementById('event-title').value.trim(),
+                date: document.getElementById('event-date').value,
+                category: document.getElementById('event-category').value,
+                location: document.getElementById('event-location').value.trim(),
+                status: document.getElementById('event-status').value,
+                desc: document.getElementById('event-desc').value.trim(),
+                participants: prev ? prev.participants : 1
+            };
+
+            if (id) {
+                const idx = events.findIndex(item => item.id === Number(id));
+                if (idx !== -1) events[idx] = payload;
+                showToast('Agenda diperbarui');
+            } else {
+                events.unshift(payload);
+                showToast('Agenda baru berhasil dibuat');
+            }
+
+            saveAllState();
+            renderEvents();
+            closeEventModal();
+        }
+
+        function editEvent(id) {
+            const ev = events.find(e => e.id === id);
+            if (ev) openEventModal(ev);
+        }
+
+        function deleteEvent(id) {
+            events = events.filter(e => e.id !== id);
+            saveAllState();
+            renderEvents();
+            showToast('Agenda dihapus');
+        }
+
+        // ==========================================
+        // 8. POSTER PNG GENERATOR (HTML2CANVAS)
+        // ==========================================
+        function openEventPoster(id) {
+            const ev = events.find(e => e.id === id);
+            if (!ev) return;
+
+            currentPosterFilename = `Poster-${ev.title.replace(/[^a-zA-Z0-9]/g, '-')}.png`;
+            const formattedDate = new Date(ev.date).toLocaleDateString('id-ID', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            });
+
+            document.getElementById('poster-dynamic-body').innerHTML = `
+                <div class="inline-block px-2.5 py-1 bg-orange-500/20 border border-orange-400/40 rounded-lg text-[10px] font-extrabold uppercase tracking-wider text-orange-300">
+                    UNDANGAN KEGIATAN • ${ev.category}
+                </div>
+                <h3 class="text-lg font-extrabold text-white leading-snug">${ev.title}</h3>
+                <p class="text-xs text-slate-300 leading-relaxed">${ev.desc || 'Mari hadir dan ramaikan kegiatan pemuda RW 06 Kp. Cimangir.'}</p>
+                <div class="bg-white/10 rounded-xl p-3 space-y-2 text-xs">
+                    <div>
+                        <p class="text-[10px] text-orange-300 font-bold uppercase">Hari & Tanggal</p>
+                        <p class="font-bold text-white">${formattedDate}</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-orange-300 font-bold uppercase">Lokasi Kegiatan</p>
+                        <p class="font-bold text-white">${ev.location}</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-orange-300 font-bold uppercase">Pemuda Terkonfirmasi Hadir</p>
+                        <p class="font-bold text-emerald-300">${ev.participants || 0} Anggota Pemuda RW 06</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('modal-poster').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function exportDirectoryPoster() {
+            const validYouth = members.filter(isEligibleYouth);
+            const activeCount = validYouth.filter(m => m.status === 'Aktif').length;
+            const rt1 = validYouth.filter(m => m.rt === 'RT 01').length;
+            const rt2 = validYouth.filter(m => m.rt === 'RT 02').length;
+            const rt3 = validYouth.filter(m => m.rt === 'RT 03').length;
+
+            currentPosterFilename = `Rekap-Pemuda-TBF-Cimangir-06.png`;
+            document.getElementById('poster-dynamic-body').innerHTML = `
+                <div class="inline-block px-2.5 py-1 bg-emerald-500/20 border border-emerald-400/40 rounded-lg text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                    DATA KEPEMUDAAN RW 06 (16 – 30 TAHUN)
+                </div>
+                <h3 class="text-lg font-extrabold text-white leading-snug">Rekapitulasi Pemuda Kp. Cimangir RW 06</h3>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-white/10 p-3 rounded-xl">
+                        <p class="text-[10px] text-orange-300 font-bold uppercase">Total Pemuda</p>
+                        <p class="text-2xl font-black text-white">${validYouth.length}</p>
+                    </div>
+                    <div class="bg-white/10 p-3 rounded-xl">
+                        <p class="text-[10px] text-emerald-300 font-bold uppercase">Anggota Aktif</p>
+                        <p class="text-2xl font-black text-emerald-300">${activeCount}</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 text-xs space-y-1.5">
+                    <p class="text-[10px] text-orange-300 font-bold uppercase">Sebaran Wilayah RW 06 (RT 01 – RT 03)</p>
+                    <div class="grid grid-cols-3 gap-1.5 font-semibold">
+                        <span>• RT 01: ${rt1}</span>
+                        <span>• RT 02: ${rt2}</span>
+                        <span>• RT 03: ${rt3}</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('modal-poster').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePosterModal() {
+            document.getElementById('modal-poster').classList.add('hidden');
+        }
+
+        function downloadGeneratedPoster() {
+            const target = document.getElementById('poster-capture-area');
+            if (!target || typeof html2canvas === 'undefined') {
+                showToast('Gagal memuat generator gambar');
+                return;
+            }
+            html2canvas(target, { scale: 2, backgroundColor: null }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = currentPosterFilename;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('Poster PNG siap dibagikan ke grup WhatsApp!');
+            });
+        }
+
+        // ==========================================
+        // 9. INVENTARIS & STRUKTUR PENGURUS
+        // ==========================================
+        function renderInventory() {
+            const tbody = document.getElementById('inventory-table-body');
+            if (inventory.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400 text-xs">Belum ada inventaris tercatat.</td></tr>`;
+                return;
+            }
+
+        let sigHasStroke = false;
+
+        function initSignaturePad(existingDataUrl = '') {
+            const canvas = document.getElementById('signature-canvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 360;
+            canvas.height = rect.height || 144;
+
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            sigHasStroke = false;
+
+            if (existingDataUrl) {
+                const img = new Image();
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    sigHasStroke = true;
+                };
+                img.src = existingDataUrl;
+            }
+
+            let drawing = false;
+            const getPos = (e) => {
+                const r = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - r.left, y: clientY - r.top };
+            };
+
+            const startDraw = (e) => {
+                drawing = true;
+                sigHasStroke = true;
+                const pos = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+            };
+            const moveDraw = (e) => {
+                if (!drawing) return;
+                if (e.cancelable) e.preventDefault();
+                const pos = getPos(e);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            };
+            const endDraw = () => { drawing = false; };
+
+            canvas.onmousedown = startDraw;
+            canvas.onmousemove = moveDraw;
+            canvas.onmouseup = endDraw;
+            canvas.onmouseleave = endDraw;
+            canvas.ontouchstart = startDraw;
+            canvas.ontouchmove = moveDraw;
+            canvas.ontouchend = endDraw;
+        }
+
+        function clearSignaturePad() {
+            const canvas = document.getElementById('signature-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            sigHasStroke = false;
+        }
+
+        function openStructureModal(item = null) {
+            document.getElementById('form-structure').reset();
+            document.getElementById('struct-id').value = '';
+            document.getElementById('modal-structure-title').textContent = 'Tambah Pengurus Baru';
+
+            if (item) {
+                document.getElementById('modal-structure-title').textContent = 'Edit Struktur Pengurus';
+                document.getElementById('struct-id').value = item.id;
+                document.getElementById('struct-role').value = item.role;
+                document.getElementById('struct-name').value = item.name;
+                document.getElementById('struct-rt').value = item.rt;
+                document.getElementById('struct-phone').value = item.phone;
+            }
+
+            document.getElementById('modal-structure').classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => initSignaturePad(item ? item.signature : ''), 40);
+        }
+
+        function closeStructureModal() {
+            document.getElementById('modal-structure').classList.add('hidden');
+        }
+
+        function saveStructure(e) {
+            e.preventDefault();
+            const id = document.getElementById('struct-id').value;
+            const canvas = document.getElementById('signature-canvas');
+            const signatureData = sigHasStroke && canvas ? canvas.toDataURL('image/png') : '';
+
+            if (id) {
+                const idx = structureData.findIndex(s => s.id === Number(id));
+                if (idx !== -1) {
+                    structureData[idx] = {
+                        ...structureData[idx],
+                        role: document.getElementById('struct-role').value.trim(),
+                        name: document.getElementById('struct-name').value.trim(),
+                        rt: document.getElementById('struct-rt').value,
+                        phone: document.getElementById('struct-phone').value.trim(),
+                        signature: signatureData
+                    };
+                }
+                showToast('Data pengurus & tanda tangan diperbarui');
+            } else {
+                structureData.push({
+                    id: Date.now(),
+                    role: document.getElementById('struct-role').value.trim(),
+                    name: document.getElementById('struct-name').value.trim(),
+                    rt: document.getElementById('struct-rt').value,
+                    phone: document.getElementById('struct-phone').value.trim(),
+                    icon: 'award',
+                    gradient: 'from-orange-500 to-amber-500',
+                    signature: signatureData
+                });
+                showToast('Pengurus baru berhasil ditambahkan');
+            }
+
+            saveAllState();
+            renderStructure();
+            closeStructureModal();
+        }
+
+        function editStructure(id) {
+            const item = structureData.find(s => s.id === id);
+            if (item) openStructureModal(item);
+        }
+
+        function deleteStructure(id) {
+            structureData = structureData.filter(s => s.id !== id);
+            saveAllState();
+            renderStructure();
+            showToast('Jabatan pengurus dihapus');
+        }
+
+        function renderStructure() {
+            const container = document.getElementById('structure-container');
+            container.innerHTML = structureData.map(st => {
+                const waUrl = `https://wa.me/${formatWaNumber(st.phone)}?text=${encodeURIComponent('Halo Kak ' + st.name + ' (' + st.role + ' The Big Family Cimangir 06), izin koordinasi.')}`;
+                const sigHtml = st.signature
+                    ? `<img src="${st.signature}" alt="TTD ${st.name}" class="h-14 mx-auto object-contain" />`
+                    : `<span class="text-[11px] italic text-slate-400">Belum ada tanda tangan</span>`;
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col items-center text-center hover:shadow-md transition-shadow relative">
+                        <div class="absolute top-3.5 right-3.5 flex items-center gap-1">
+                            <button onclick="editStructure(${st.id})" class="p-1.5 bg-slate-100 hover:bg-blue-100 text-blue-600 rounded-lg transition-colors" title="Edit & Tanda Tangan">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteStructure(${st.id})" class="p-1.5 bg-slate-100 hover:bg-red-100 text-red-600 rounded-lg transition-colors" title="Hapus">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${st.gradient || 'from-orange-500 to-amber-500'} flex items-center justify-center text-white shadow-lg mb-3 mt-1">
+                            <i data-lucide="${st.icon || 'award'}" class="w-6 h-6"></i>
+                        </div>
+                        <span class="px-3 py-0.5 bg-orange-50 text-orange-700 border border-orange-200/70 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
+                            ${st.role}
+                        </span>
+                        <h4 class="font-extrabold text-slate-800 text-base">${st.name}</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">${st.rt} • Kp. Cimangir</p>
+
+                        <!-- Kolom Tampilan Tanda Tangan -->
+                        <div onclick="editStructure(${st.id})" class="cursor-pointer mt-3.5 w-full bg-slate-50 hover:bg-orange-50/40 border border-dashed border-slate-300 rounded-xl p-2.5 flex flex-col items-center justify-center min-h-[76px] transition-colors" title="Klik untuk ubah tanda tangan">
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tanda Tangan Pengurus</span>
+                            ${sigHtml}
+                            <div class="w-3/4 border-b border-slate-300 mt-1"></div>
+                        </div>
+
+                        <a href="${waUrl}" target="_blank" class="mt-3.5 w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span>Hubungi WhatsApp</span>
+                        </a>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 10. INITIALIZATION
+        // ==========================================
+        window.onload = function () {
+            initPwaInfrastructure();
+            updateDashboard();
+            renderMembers();
+            renderFinance();
+            renderEvents();
+            renderInventory();
+            renderStructure();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
+```

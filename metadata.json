@@ -1,0 +1,6 @@
+{
+  "name": "THE BIG FAMILY CIMANGIR 06",
+  "description": "Portal Kepemudaan RW 06 Kp. Cimangir (RT 01–03) dengan fitur PWA, mode offline, dan sinkronisasi cloud otomatis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
